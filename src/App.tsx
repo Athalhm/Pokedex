@@ -1,9 +1,12 @@
-import { Button } from "@/components/ui/button"
+import { Routes, Route } from "react-router"
+import HomePage from "@/pages/HomePage"
+import PokemonDetailPage from "@/pages/PokemonDetailPage"
 
 export default function App() {
   return (
-    <div className="p-8">
-      <Button>Pokedex siap</Button>
-    </div>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/pokemon/:id" element={<PokemonDetailPage/>} />
+    </Routes>
   )
 }
