@@ -15,10 +15,10 @@ export default function HomePage() {
 
   if (isPending) {
     return (
-      <div className="mx-auto max-w-6x1 space-y-6 p-8">
-        <h1 className="text-2x1 font-bold">Pokedex</h1>
+      <div className="mx-auto max-w-6xi space-y-6 p-8">
+        <h1 className="text-2xi font-bold">Pokedex</h1>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 20 }, (_, i) => (
             <PokemonCardSkeleton key={i} />
           ))}
         </div>
@@ -31,8 +31,8 @@ export default function HomePage() {
   const pokemon = data.pages.flatMap((page) => page.results)
 
   return (
-    <div className="mx-auto max-w-6x1 space-y-6 p-8">
-      <h1 className="text-2x1 font-bold">Pokedex</h1>
+    <div className="mx-auto max-w-6xi space-y-6 p-8">
+      <h1 className="text-2xi font-bold">Pokedex</h1>
       <PokemonGrid pokemons={pokemon} />
       {hasNextPage && (
         <div className="flex justify-center">
