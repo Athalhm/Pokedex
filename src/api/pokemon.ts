@@ -1,5 +1,14 @@
 import { fetchData, BASE_URL } from "./client";
-import type { Pokemon, PokemonListResponse } from "@/types/pokemon";
+import type { EvolutionChain, Pokemon, PokemonListResponse, PokemonSpecies } from "@/types/pokemon";
+
+export const getPokemonSpecies = async (idOrName: string | number): Promise<PokemonSpecies> => {
+    const key = String(idOrName).toLowerCase()
+    return fetchData<PokemonSpecies>(`${BASE_URL}/pokemon-species/${key}`)
+}
+
+export const getEvolutionChain = async (url: string): Promise<EvolutionChain> => {
+    return fetchData<EvolutionChain>(url)
+}
 
 export const getPokemonList = async (offset: number, limit: number = 20): Promise<PokemonListResponse> => {
     const url = `${BASE_URL}/pokemon?offset=${offset}&limit=${limit}`

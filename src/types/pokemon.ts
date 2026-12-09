@@ -38,4 +38,26 @@ export interface Pokemon {
   types: PokemonType[]
   stats: PokemonStat[]
   sprites: PokemonSprites
+  species: NamedAPIResource
+}
+export interface FlavorTextEntry {
+  flavor_text: string
+  language: NamedAPIResource
+}
+
+export interface PokemonSpecies {
+  id: number
+  name: string
+  flavor_text_entries: FlavorTextEntry[]
+  evolution_chain: { url: string } | null
+}
+
+export interface ChainLink {
+  species: NamedAPIResource
+  evolves_to: ChainLink[]
+}
+
+export interface EvolutionChain {
+  id: number
+  chain: ChainLink
 }
