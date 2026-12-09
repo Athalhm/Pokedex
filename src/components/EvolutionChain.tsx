@@ -7,9 +7,10 @@ import { formatName, formatNumber, getArtworkUrl, getIdFromUrl } from "@/lib/pok
 interface EvolutionChainProps {
   stages: NamedAPIResource[][]
   currentId: number
+  from?: string
 }
 
-export default function EvolutionChain({ stages, currentId }: EvolutionChainProps) {
+export default function EvolutionChain({ stages, currentId, from }: EvolutionChainProps) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
       {stages.map((stage, i) => (
@@ -20,7 +21,7 @@ export default function EvolutionChain({ stages, currentId }: EvolutionChainProp
               const id = getIdFromUrl(species.url)
               const isCurrent = id === currentId
               return (
-                <Link key={species.name} to={`/pokemon/${id}`}>
+                <Link key={species.name} to={`/pokemon/${id}`} state={{ from }}>
                   <Card
                     className={`w-36 transition hover:shadow-md ${isCurrent ? "ring-2 ring-primary" : ""}`}
                   >

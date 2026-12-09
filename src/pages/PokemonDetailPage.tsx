@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePokemonDetail } from "@/hooks/usePokemonDetail";
@@ -16,6 +16,8 @@ import EvolutionChain from "@/components/EvolutionChain";
 
 export default function PokemonDetailPage() {
   const { id } = useParams();
+  // Halaman list asal (mis. "/?q=char"), supaya "Back" tidak mereset search
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const { data, isPending, isError } = usePokemonDetail(id);
   // Pakai species dari data detail: form seperti deoxys-attack (id 10001)
   // tidak punya pokemon-species/10001, tapi species-nya tetap deoxys
@@ -35,9 +37,9 @@ export default function PokemonDetailPage() {
   if (isError) {
     return (
       <div className="mx-auto max-w-6xl space-y-4 p-8">
-        <p>Pokémon tidak ditemukan</p>
-        <Link to="/" className="underline">
-          Kembali ke daftar
+        <p>Pokémon not found</p>
+        <Link to={from} className="underline">
+          Back to list
         </Link>
       </div>
     );
@@ -59,8 +61,8 @@ export default function PokemonDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
-      <Link to="/" className="text-sm underline">
-        ← Kembali
+      <Link to={from} className="text-sm underline">
+        ← Back
       </Link>
       <Card>
         <CardContent className="grid gap-8 p-6 md:grid-cols-3">
@@ -124,7 +126,7 @@ export default function PokemonDetailPage() {
       {hasEvolution && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">Evolution</h2>
-          <EvolutionChain stages={stages} currentId={data.id} />
+          <EvolutionChain stages={stages} currentId={data.id} from={from} />
         </section>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import { Card, CardContent } from "@/components/ui/card"
 import type { NamedAPIResource } from "@/types/pokemon"
 import { usePokemonDetail } from "@/hooks/usePokemonDetail"
@@ -11,6 +11,7 @@ interface PokemonCardProps {
 }
 
 export default function PokemonCard({ pokemon }: PokemonCardProps) {
+	const location = useLocation()
 	const id = getIdFromUrl(pokemon.url)
 	const { data, isPending, isError } = usePokemonDetail(id)
 
@@ -18,7 +19,7 @@ export default function PokemonCard({ pokemon }: PokemonCardProps) {
 	if (isError) {
 		return (
 			<Card>
-				<CardContent className="p-4">Gagal memuat {pokemon.name}</CardContent>
+				<CardContent className="p-4">Failed to load {pokemon.name}</CardContent>
 			</Card>
 		)
 	}
@@ -26,7 +27,7 @@ export default function PokemonCard({ pokemon }: PokemonCardProps) {
 	const image = data.sprites.other?.["official-artwork"]?.front_default ?? data.sprites.front_default
 
 	return (
-		<Link to={`/pokemon/${id}`}>
+		<Link to={`/pokemon/${id}`} state={{ from: location.pathname + location.search }}>
 			<Card>
 				<CardContent className="space-y-2 p-4">
 					{image ? (

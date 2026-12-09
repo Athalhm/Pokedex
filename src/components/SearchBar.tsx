@@ -9,8 +9,8 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <Input
       type="search"
-      placeholder="Cari Pokémon..."
-      aria-label="Cari Pokémon"
+      placeholder="Search Pokémon..."
+      aria-label="Search Pokémon"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className="max-w-sm"
