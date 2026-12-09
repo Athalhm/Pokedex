@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +20,11 @@ export default function PokemonDetailPage() {
   // Halaman list asal (mis. "/?q=char"), supaya "Back" tidak mereset search
   const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const { data, isPending, isError } = usePokemonDetail(id);
+
+  // Detail (termasuk pindah antar evolusi) selalu mulai dari atas
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
   // Pakai species dari data detail: form seperti deoxys-attack (id 10001)
   // tidak punya pokemon-species/10001, tapi species-nya tetap deoxys
   const species = usePokemonSpecies(

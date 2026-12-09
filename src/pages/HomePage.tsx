@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
+import { clearHomeScroll, useHomeScrollRestoration } from "@/hooks/useHomeScrollRestoration"
 import { useInView } from "@/hooks/useInView"
 import { usePokemonList } from "@/hooks/usePokemonList"
 import { useDebounce } from "@/hooks/useDebounce"
@@ -23,7 +24,8 @@ export default function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get("q") ?? "")
   const debouncedSearch = useDebounce(search, 400)
-  const query = debouncedSearch.trim().toLowerCase()
+  // Input dikosongkan → langsung reset tanpa menunggu debounce
+  const query = search.trim() === "" ? "" : debouncedSearch.trim().toLowerCase()
   const isSearching = query.length > 0
 
   useEffect(() => {
@@ -40,12 +42,27 @@ export default function HomePage() {
     }
   }, [inView, hasNextPage, isFetchingNextPage, isSearching, fetchNextPage])
 
+  useHomeScrollRestoration(!isPending && (!isSearching || !searchLoading))
+
+  // Logo = tombol kembali ke awal: kosongkan search dan scroll ke atas
+  const handleLogoClick = () => {
+    setSearch("")
+    clearHomeScroll()
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  const header = (
+    <h1>
+      <Link to="/" onClick={handleLogoClick} aria-label="Pokédex, back to top" className="inline-block">
+        <img src={logo} alt="Pokédex" className="h-16 w-auto md:h-20" />
+      </Link>
+    </h1>
+  )
+
   if (isPending) {
     return (
       <div className="mx-auto max-w-6xl space-y-6 p-8">
-        <h1>
-          <img src={logo} alt="Pokédex" className="h-16 w-auto md:h-20" />
-        </h1>
+        {header}
         <SearchBar value={search} onChange={setSearch} />
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
           {Array.from({ length: 20 }, (_, i) => (
@@ -81,9 +98,7 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
-      <h1>
-        <img src={logo} alt="Pokédex" className="h-16 w-auto md:h-20" />
-      </h1>
+      {header}
       <SearchBar value={search} onChange={setSearch} />
       {isSearching ? renderSearchResults() : <PokemonGrid pokemons={pokemon} />}
       {hasNextPage && !isSearching && <div ref={ref} className="h-10" />}
