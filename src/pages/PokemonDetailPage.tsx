@@ -111,6 +111,17 @@ export default function PokemonDetailPage() {
                 </p>
               )}
             </div>
+            <div className="space-y-2">
+              <h2 className="font-semibold">Habitat</h2>
+              {species.isPending ? (
+                <Skeleton className="h-4 w-24" />
+              ) : (
+                // PokeAPI hanya punya data habitat untuk Gen I–III
+                <p className="text-sm text-muted-foreground">
+                  {species.data?.habitat ? formatName(species.data.habitat.name) : "Unknown"}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">
