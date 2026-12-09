@@ -10,7 +10,8 @@ const STAT_LABELS: Record<string, string> = {
   speed: "Speed",
 };
 
-const MAX_STAT = 999;
+// Base stat tertinggi di semua Pokémon (HP Blissey/Chansey = 255)
+const MAX_STAT = 255;
 
 interface StatBarProps {
   name: string;
@@ -19,7 +20,7 @@ interface StatBarProps {
 
 export default function StatBar({ name, value }: StatBarProps) {
   const label = STAT_LABELS[name] || formatName(name);
-  const percent = value;
+  const percent = Math.min(100, (value / MAX_STAT) * 100);
 
   return (
     <div className="flex items-center gap-3">
