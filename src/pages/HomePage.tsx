@@ -59,11 +59,19 @@ export default function HomePage() {
     </h1>
   )
 
+  // Logo + search bar menempel di atas saat scroll.
+  // -mx-8 px-8 supaya latar header selebar container dan kartu tidak terlihat di sisinya.
+  const stickyHeader = (
+    <div className="sticky top-0 z-10 -mx-8 space-y-4 border-b bg-background/95 px-8 py-4 backdrop-blur supports-backdrop-filter:bg-background/80">
+      {header}
+      <SearchBar value={search} onChange={setSearch} />
+    </div>
+  )
+
   if (isPending) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6 p-8">
-        {header}
-        <SearchBar value={search} onChange={setSearch} />
+      <div className="mx-auto max-w-6xl space-y-6 px-8 pb-8 pt-4">
+        {stickyHeader}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
           {Array.from({ length: 20 }, (_, i) => (
             <PokemonCardSkeleton key={i} />
@@ -97,9 +105,8 @@ export default function HomePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-8">
-      {header}
-      <SearchBar value={search} onChange={setSearch} />
+    <div className="mx-auto max-w-6xl space-y-6 px-8 pb-8 pt-4">
+      {stickyHeader}
       {isSearching ? renderSearchResults() : <PokemonGrid pokemons={pokemon} />}
       {hasNextPage && !isSearching && <div ref={ref} className="h-10" />}
       {isFetchingNextPage && <p className="text-center text-sm">Loading more Pokémon...</p>}
