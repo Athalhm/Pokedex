@@ -28,7 +28,7 @@ export default function PokemonCard({ pokemon }: PokemonCardProps) {
 
 	return (
 		<Link to={`/pokemon/${id}`} state={{ from: location.pathname + location.search }}>
-			<Card>
+			<Card className="transition duration-200 ease-out hover:-translate-y-1 hover:scale-105 hover:shadow-xl motion-reduce:transform-none">
 				<CardContent className="space-y-2 p-4">
 					{image ? (
 						<img 
