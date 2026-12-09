@@ -125,5 +125,12 @@ export const usePokemonFilter = (query: string, filters: Filters) => {
     typeDataKey,
   ])
 
-  return { results, isLoading, isError, isActive }
+  // Ulangi hanya request yang gagal
+  const retry = () => {
+    used.forEach((q) => {
+      if (q.isError) q.refetch()
+    })
+  }
+
+  return { results, isLoading, isError, isActive, retry }
 }

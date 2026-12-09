@@ -1,16 +1,17 @@
 import { Routes, Route } from "react-router"
+import Layout from "@/components/Layout"
 import HomePage from "@/pages/HomePage"
 import PokemonDetailPage from "@/pages/PokemonDetailPage"
-import ThemeToggle from "@/components/ThemeToggle"
+import NotFoundPage from "@/pages/NotFoundPage"
 
 export default function App() {
   return (
-    <>
-      <ThemeToggle className="fixed right-4 top-4 z-20" />
-      <Routes>
+    <Routes>
+      <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/pokemon/:id" element={<PokemonDetailPage/>} />
-      </Routes>
-    </>
+        <Route path="/pokemon/:id" element={<PokemonDetailPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }

@@ -14,6 +14,7 @@ import {
 import StatBar from "@/components/StatBar";
 import TypeBadge from "@/components/TypeBadge";
 import EvolutionChain from "@/components/EvolutionChain";
+import ErrorState from "@/components/ErrorState";
 
 export default function PokemonDetailPage() {
   const { id } = useParams();
@@ -42,11 +43,13 @@ export default function PokemonDetailPage() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 p-8">
-        <p>Pokémon not found</p>
-        <Link to={from} className="underline">
-          Back to list
-        </Link>
+      <div className="mx-auto max-w-6xl p-8">
+        <ErrorState
+          title="Pokémon not found"
+          message={`We couldn't find a Pokémon with the ID or name "${id}".`}
+          backTo={from}
+          backLabel="Back to list"
+        />
       </div>
     );
   }

@@ -11,6 +11,7 @@ import PokemonCardSkeleton from "@/components/PokemonCardSkeleton"
 import SearchBar from "@/components/SearchBar"
 import FilterPanel, { FilterToggle, SortSelect } from "@/components/FilterPanel"
 import FilteredResults from "@/components/FilteredResults"
+import ErrorState from "@/components/ErrorState"
 import logo from "@/assets/pokedex-logo.png"
 
 const skeletonGrid = (count: number) => (
@@ -29,6 +30,7 @@ export default function HomePage() {
     isFetchingNextPage,
     isPending,
     isError,
+    refetch,
   } = usePokemonList()
 
   const location = useLocation()
@@ -106,14 +108,31 @@ export default function HomePage() {
     )
   }
 
-  if (isError) return <p className="p-8">Failed to load Pokémon data</p>
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-6 px-8 pb-8 pt-4">
+        {stickyHeader}
+        <ErrorState
+          title="Failed to load Pokémon"
+          message="Check your internet connection and try again."
+          onRetry={() => refetch()}
+        />
+      </div>
+    )
+  }
 
   const pokemon = data.pages.flatMap((page) => page.results)
 
   const renderFilteredResults = () => {
     if (filtered.isLoading) return skeletonGrid(10)
     if (filtered.isError) {
-      return <p className="text-center text-sm">Failed to load Pokémon</p>
+      return (
+        <ErrorState
+          title="Failed to load Pokémon"
+          message="Some filter data couldn't be loaded."
+          onRetry={filtered.retry}
+        />
+      )
     }
     if (filtered.results.length === 0) {
       return <p className="text-center text-sm text-muted-foreground">No Pokémon found</p>
