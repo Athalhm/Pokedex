@@ -1,4 +1,4 @@
-# Pokédex
+![pokedex](docs/pokedex-logo.png)
 
 A Pokédex web app built with React and TypeScript, using data from [PokéAPI](https://pokeapi.co). Browse every Pokémon with infinite scroll, search and filter the full list, and open a detail page with stats, description, habitat and evolution chain.
 
@@ -76,15 +76,15 @@ public/             # Static files (favicon)
 
 All data comes from [PokéAPI](https://pokeapi.co). The app uses these endpoints:
 
-| Endpoint                     | Used for                              |
-| ---------------------------- | ------------------------------------- |
-| `/pokemon`                   | List, full name index, detail         |
-| `/pokemon-species/{id}`      | Description, habitat, evolution chain |
-| `/evolution-chain/{id}`      | Evolution stages                      |
-| `/type/{name}`               | Type filter                           |
-| `/generation/{id}`           | Generation filter                     |
-| `/pokemon-habitat/{name}`    | Habitat filter                        |
-| `/pokemon-color/{name}`      | Color filter                          |
+| Endpoint                  | Used for                              |
+| ------------------------- | ------------------------------------- |
+| `/pokemon`                | List, full name index, detail         |
+| `/pokemon-species/{id}`   | Description, habitat, evolution chain |
+| `/evolution-chain/{id}`   | Evolution stages                      |
+| `/type/{name}`            | Type filter                           |
+| `/generation/{id}`        | Generation filter                     |
+| `/pokemon-habitat/{name}` | Habitat filter                        |
+| `/pokemon-color/{name}`   | Color filter                          |
 
 Notes:
 
