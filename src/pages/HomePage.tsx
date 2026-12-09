@@ -1,14 +1,25 @@
 import { useEffect, useState } from "react"
-import { Link, useSearchParams } from "react-router"
+import { Link, useLocation, useSearchParams } from "react-router"
 import { clearHomeScroll, useHomeScrollRestoration } from "@/hooks/useHomeScrollRestoration"
 import { useInView } from "@/hooks/useInView"
 import { usePokemonList } from "@/hooks/usePokemonList"
 import { useDebounce } from "@/hooks/useDebounce"
-import { usePokemonSearch } from "@/hooks/usePokemonSearch"
+import { usePokemonFilter } from "@/hooks/usePokemonFilter"
+import { parseFilters } from "@/lib/filters"
 import PokemonGrid from "@/components/PokemonGrid"
 import PokemonCardSkeleton from "@/components/PokemonCardSkeleton"
 import SearchBar from "@/components/SearchBar"
+import FilterPanel, { FilterToggle, SortSelect } from "@/components/FilterPanel"
+import FilteredResults from "@/components/FilteredResults"
 import logo from "@/assets/pokedex-logo.png"
+
+const skeletonGrid = (count: number) => (
+  <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
+    {Array.from({ length: count }, (_, i) => (
+      <PokemonCardSkeleton key={i} />
+    ))}
+  </div>
+)
 
 export default function HomePage() {
   const {
@@ -20,33 +31,46 @@ export default function HomePage() {
     isError,
   } = usePokemonList()
 
-  // Search disimpan di URL (?q=) supaya tetap ada saat kembali dari halaman detail
+  const location = useLocation()
+
+  // Search & filter disimpan di URL (?q=&type=&gen=...) supaya tetap ada saat kembali dari detail
   const [searchParams, setSearchParams] = useSearchParams()
+  const filters = parseFilters(searchParams)
   const [search, setSearch] = useState(searchParams.get("q") ?? "")
   const debouncedSearch = useDebounce(search, 400)
   // Input dikosongkan → langsung reset tanpa menunggu debounce
   const query = search.trim() === "" ? "" : debouncedSearch.trim().toLowerCase()
-  const isSearching = query.length > 0
 
   useEffect(() => {
     if ((searchParams.get("q") ?? "") === query) return
-    setSearchParams(query ? { q: query } : {}, { replace: true })
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (query) next.set("q", query)
+        else next.delete("q")
+        return next
+      },
+      { replace: true },
+    )
   }, [query, searchParams, setSearchParams])
-  const { results, isLoading: searchLoading, isError: searchError } = usePokemonSearch(query)
+
+  const filtered = usePokemonFilter(query, filters)
+  const [panelOpen, setPanelOpen] = useState(false)
 
   const { ref, inView } = useInView()
 
   useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage && !isSearching) {
+    if (inView && hasNextPage && !isFetchingNextPage && !filtered.isActive) {
       fetchNextPage()
     }
-  }, [inView, hasNextPage, isFetchingNextPage, isSearching, fetchNextPage])
+  }, [inView, hasNextPage, isFetchingNextPage, filtered.isActive, fetchNextPage])
 
-  useHomeScrollRestoration(!isPending && (!isSearching || !searchLoading))
+  useHomeScrollRestoration(!isPending && (!filtered.isActive || !filtered.isLoading))
 
-  // Logo = tombol kembali ke awal: kosongkan search dan scroll ke atas
+  // Logo = tombol kembali ke awal: Link ke "/" menghapus search & filter, lalu scroll ke atas
   const handleLogoClick = () => {
     setSearch("")
+    setPanelOpen(false)
     clearHomeScroll()
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -59,12 +83,17 @@ export default function HomePage() {
     </h1>
   )
 
-  // Logo + search bar menempel di atas saat scroll.
+  // Logo, search bar, dan filter menempel di atas saat scroll.
   // -mx-8 px-8 supaya latar header selebar container dan kartu tidak terlihat di sisinya.
   const stickyHeader = (
     <div className="sticky top-0 z-10 -mx-8 space-y-4 border-b bg-background/95 px-8 py-4 backdrop-blur supports-backdrop-filter:bg-background/80">
       {header}
-      <SearchBar value={search} onChange={setSearch} />
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBar value={search} onChange={setSearch} />
+        <SortSelect />
+        <FilterToggle open={panelOpen} onToggle={() => setPanelOpen((o) => !o)} />
+      </div>
+      {panelOpen && <FilterPanel />}
     </div>
   )
 
@@ -72,11 +101,7 @@ export default function HomePage() {
     return (
       <div className="mx-auto max-w-6xl space-y-6 px-8 pb-8 pt-4">
         {stickyHeader}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-          {Array.from({ length: 20 }, (_, i) => (
-            <PokemonCardSkeleton key={i} />
-          ))}
-        </div>
+        {skeletonGrid(20)}
       </div>
     )
   }
@@ -85,30 +110,22 @@ export default function HomePage() {
 
   const pokemon = data.pages.flatMap((page) => page.results)
 
-  const renderSearchResults = () => {
-    if (searchLoading) {
-      return (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-          {Array.from({ length: 10 }, (_, i) => (
-            <PokemonCardSkeleton key={i} />
-          ))}
-        </div>
-      )
+  const renderFilteredResults = () => {
+    if (filtered.isLoading) return skeletonGrid(10)
+    if (filtered.isError) {
+      return <p className="text-center text-sm">Failed to load Pokémon</p>
     }
-    if (searchError) {
-      return <p className="text-center text-sm">Failed to search Pokémon</p>
-    }
-    if (results.length === 0) {
+    if (filtered.results.length === 0) {
       return <p className="text-center text-sm text-muted-foreground">No Pokémon found</p>
     }
-    return <PokemonGrid pokemons={results} />
+    return <FilteredResults key={location.search} results={filtered.results} />
   }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-8 pb-8 pt-4">
       {stickyHeader}
-      {isSearching ? renderSearchResults() : <PokemonGrid pokemons={pokemon} />}
-      {hasNextPage && !isSearching && <div ref={ref} className="h-10" />}
+      {filtered.isActive ? renderFilteredResults() : <PokemonGrid pokemons={pokemon} />}
+      {hasNextPage && !filtered.isActive && <div ref={ref} className="h-10" />}
       {isFetchingNextPage && <p className="text-center text-sm">Loading more Pokémon...</p>}
     </div>
   )

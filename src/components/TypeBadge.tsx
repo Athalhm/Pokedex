@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { formatName } from "@/lib/pokemon";
 
-const TYPE_COLORS: Record<string, string> = {
+export const TYPE_COLORS: Record<string, string> = {
   normal: "#aab09f",
 	fire: "#ea7a3c",
 	water: "#539ae2",

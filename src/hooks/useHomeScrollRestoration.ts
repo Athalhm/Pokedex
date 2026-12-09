@@ -3,10 +3,10 @@ import { useLocation } from "react-router"
 
 const PREFIX = "home-scroll:"
 
-// Hapus semua posisi scroll home yang tersimpan (dipakai tombol logo)
+// Hapus semua posisi scroll home (dan jumlah hasil filter yang tampil) — dipakai tombol logo
 export const clearHomeScroll = () => {
   Object.keys(sessionStorage)
-    .filter((key) => key.startsWith(PREFIX))
+    .filter((key) => key.startsWith(PREFIX) || key.startsWith("home-count:"))
     .forEach((key) => sessionStorage.removeItem(key))
 }
 

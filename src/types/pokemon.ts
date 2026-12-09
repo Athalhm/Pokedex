@@ -50,6 +50,7 @@ export interface PokemonSpecies {
   name: string
   flavor_text_entries: FlavorTextEntry[]
   evolution_chain: { url: string } | null
+  habitat: NamedAPIResource | null
 }
 
 export interface ChainLink {
@@ -60,4 +61,15 @@ export interface ChainLink {
 export interface EvolutionChain {
   id: number
   chain: ChainLink
+}
+
+export interface TypeDetail {
+  name: string
+  pokemon: { slot: number; pokemon: NamedAPIResource }[]
+}
+
+// Bentuk respons generation, pokemon-habitat, dan pokemon-color
+export interface SpeciesGroup {
+  name: string
+  pokemon_species: NamedAPIResource[]
 }
